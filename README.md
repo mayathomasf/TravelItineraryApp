@@ -1,36 +1,42 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Driftbook
 
-## Getting Started
+A visual, map-first travel planner. Lay out each day's flights, hotels, restaurants, concerts, activities and notes. Every place gets a pin on the map, and you can attach photos, videos and TikToks. Each trip can have its own look: colours, fonts, card style, map style and stickers.
 
-First, run the development server:
+Built with Next.js 16 (Cache Components), Supabase (auth, Postgres, storage), Leaflet and Tailwind CSS 4.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Setup
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+1. **Create a Supabase project** at [supabase.com](https://supabase.com).
+2. **Create the database:** open **SQL Editor → New query**, paste [supabase/schema.sql](supabase/schema.sql) and run it. This creates the tables, the Row Level Security policies and the `trip-media` storage bucket. Running it again is safe.
+3. **Add your keys:** create `.env.local` in the project root with the values from **Project Settings → API**:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+   ```bash
+   NEXT_PUBLIC_SUPABASE_URL=https://YOUR-PROJECT.supabase.co
+   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...   # or NEXT_PUBLIC_SUPABASE_ANON_KEY
+   ```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+4. **Set the redirect URLs:** in **Authentication → URL Configuration**, set the Site URL and add `http://localhost:3000/auth/callback` (and your production URL's `/auth/callback`) to the redirect URLs. Email confirmation and magic links use these.
+5. **Run it:**
 
-## Learn More
+   ```bash
+   npm install
+   npm run dev
+   ```
 
-To learn more about Next.js, take a look at the following resources:
+   Then open [http://localhost:3000](http://localhost:3000).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## How it fits together
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Path | What it is |
+| --- | --- |
+| `src/app/page.tsx` | Landing page |
+| `src/app/login` | Sign in, sign up or magic link |
+| `src/app/trips` | Trip list; `trips/[id]` is the planner |
+| `src/app/api/geocode` | Place search through OpenStreetMap Nominatim (signed-in users only) |
+| `src/app/api/tiktok` | Resolves a TikTok link to a video id and thumbnail |
+| `src/proxy.ts` | Refreshes the Supabase session; protects `/trips` |
+| `src/components/planner` | Planner UI: days, cards, editors, theme panel, gallery, email import |
+| `src/components/map` | Leaflet map, loaded only in the browser |
+| `src/lib` | Types, entry-type definitions, themes, dates, email parser, media upload |
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Pages read the session and the trip on the server, inside `<Suspense>`. After that, the planner writes directly to Supabase from the browser, and Row Level Security makes sure each user can only ever touch their own rows and files.

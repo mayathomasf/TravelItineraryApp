@@ -17,6 +17,12 @@
   --radius: 22px;
   --radius-sm: 14px;
   --page: linear-gradient(165deg, #fbf6ee 0%, #f3e6d0 100%);
+  --font-body: var(--font-inter);
+  --font-display: var(--font-fraunces);
+}
+
+.themed .leaflet-container {
+  border-radius: var(--radius);
 }
 
 html,

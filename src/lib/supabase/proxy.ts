@@ -6,6 +6,8 @@ const PROTECTED = ["/trips"];
 
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
+  // Not configured yet: let pages load so /login can explain the setup.
+  if (!SUPABASE_URL || !SUPABASE_KEY) return response;
 
   const supabase = createServerClient(SUPABASE_URL, SUPABASE_KEY, {
     cookies: {
